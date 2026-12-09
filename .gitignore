@@ -1,0 +1,4 @@
+test.asm
+build/*
+test.obj
+program-out.obj
