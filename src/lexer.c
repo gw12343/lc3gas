@@ -1,3 +1,4 @@
+#include "lexer.h"
 #include "matcher.h"
 #include "token.h"
 #include <ctype.h>
@@ -9,6 +10,7 @@
 
 static int line = 1;
 static int col = 0;
+
 
 void consume_whitespace(const char* buff, unsigned int* index){
     // consume normal whitespace, keeping track of column and newlines
@@ -176,8 +178,8 @@ token_list_t* tokenize_buffer(translation_unit_t* tu){
             ADVANCE(1);
             while(is_identifier_char(LOOKAHEAD(0), false)){
                 // can't be an instruction if its this long.
-                if(file_index - ident_start > 20) {
-                    error("Label too long! over 20 characters.");
+                if(file_index - ident_start > MAX_LABEL_LEN) {
+                    error("Label too long! over MAX_LABEL_LEN (%d) characters. L:%d" , MAX_LABEL_LEN, line);
                 }
                 ADVANCE(1);
             }
@@ -243,8 +245,6 @@ token_list_t* tokenize_buffer(translation_unit_t* tu){
         printf("ERROR: invalid: v\n");
         error("invalid: %c%c%c", LOOKAHEAD(0), LOOKAHEAD(1), LOOKAHEAD(2));
     }
-
-    printf("Done lexing!\n");
 
     return out;
 }

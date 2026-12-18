@@ -24,8 +24,6 @@ void load_tu(const char *file, translation_unit_t *out){
 
     fread((void*)out->buff, out->filesize, 1, fp);
     fclose(fp);
-
-    printf("Read %d bytes from \"%s\".\n", out->filesize, file);
 }
 
 void free_tu(translation_unit_t* tu) {

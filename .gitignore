@@ -1,4 +1,5 @@
 test.asm
 build/*
+tests/*
 test.obj
 program-out.obj

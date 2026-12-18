@@ -74,6 +74,7 @@ void parse_add_and(token_t* mnemonic, pass_t pass) {
 }
 
 void parse_not(token_t* mnemonic, pass_t pass) {
+    (void)mnemonic; // silence unsued warning.
     token_t* dr = consume(T_REGISTER, "expected register");
     consume(T_COMMA, "expected comma");
     token_t* sr = consume(T_REGISTER, "expected register");
@@ -116,7 +117,7 @@ void parse_direct_or_indirect(token_t* mnemonic, pass_t pass) {
         } else if(mnemonic->type == T_STI) {
             opcode = 11;
         } else {
-            error("invalid type here");
+            error_token(*context, mnemonic, "invalid type here");
         }
 
         int dr_sr_index = reg1->literal.int_val;
@@ -150,7 +151,7 @@ void parse_base_offset(token_t* mnemonic, pass_t pass) {
         } else if(mnemonic->type == T_STR) {
             opcode = 7;
         }  else {
-            error("invalid type here");
+            error_token(*context, mnemonic, "invalid type here");
         }
 
         int dr_sr_index = reg->literal.int_val;
@@ -175,7 +176,11 @@ void parse_branch_or_jump(token_t* mnemonic, pass_t pass) {
     if(mnemonic->type == T_JMP || mnemonic->type == T_JSRR){
         reg = consume(T_REGISTER, "expected register");
     }else {
-        label = consume(T_IDENTIFIER, "expected label");
+        if(match(T_IDENTIFIER)){
+            label = consume(T_IDENTIFIER, "expected label");
+        }else {
+            label = consume(T_NUMERIC_LITERAL, "expected pc offset");
+        }
     }
 
     if(pass == PASS_EMIT_OBJ){
@@ -191,16 +196,22 @@ void parse_branch_or_jump(token_t* mnemonic, pass_t pass) {
         } else if(mnemonic->type == T_JSRR) {
             opcode = 4;
         } else {
-            error("invalid type here");
+            error_token(*context, mnemonic, "invalid type here");
         }
 
         
         output |= (opcode << 12);
 
         if(mnemonic->type == T_BR || mnemonic->type == T_JSR) {
-            address_t label_addr = map_search(symt, label->literal.string_value);
-            if(label_addr == ADDRESS_NONE) error_token(*context, label, "Undefined label!");
-            int offset = label_addr - addr; // verify fits in 9 or 11 bits accordingly
+            int offset = 0;
+
+            if(label->type == T_IDENTIFIER){
+                address_t label_addr = map_search(symt, label->literal.string_value);
+                if(label_addr == ADDRESS_NONE) error_token(*context, label, "Undefined label!");
+                offset = label_addr - addr; // verify fits in 9 or 11 bits accordingly
+            }else {
+                offset = label->literal.int_val;
+            }
 
             if(mnemonic->type == T_BR){
                 output |= offset &= 0b111111111;
@@ -283,6 +294,7 @@ void parse_implicit(token_t* mnemonic, pass_t pass) {
 }
 
 void parse_trap(token_t* mnemonic, pass_t pass) {
+    (void)mnemonic; // silence unsued warning.
     token_t* trap_index = consume(T_NUMERIC_LITERAL, "expect trap index");
     
     if(pass == PASS_EMIT_OBJ) {
@@ -392,7 +404,8 @@ void pass1() {
             token_t* label = consumenext();
             const char* label_name = label->literal.string_value;
             map_insert(symt, label_name, addr);
-            printf("label: %*s    %04x\n", 25, label_name, addr);
+            // TODO output symtable if wanted
+            //printf("label: %*s    %04x\n", 25, label_name, addr);
         }
         if(match(T_IDENTIFIER)) continue;
 
@@ -426,8 +439,7 @@ void pass2() {
 }
 
 
-void parse(translation_unit_t* tu, token_list_t* tokens) {
-    timer_reset();
+void parse(translation_unit_t* tu, token_list_t* tokens, const char* output_file) {
     context = tu;
     program = tokens;
 
@@ -442,15 +454,13 @@ void parse(translation_unit_t* tu, token_list_t* tokens) {
     obj_index = 0;
     pass2();
 
-    FILE* output = fopen("./test.obj", "wb");
+    FILE* output = fopen(output_file, "wb");
     if(output == NULL) error("failed to open output file");
 
     size_t bytes = fwrite(obj_out, sizeof(unsigned char), obj_index, output);
-    if(bytes != obj_index) error("Failed to write all bytes to file. Expected %d, got %d", obj_index, bytes);
+    if(bytes != (size_t)obj_index) error("Failed to write all bytes to file. Expected %d, got %d", obj_index, bytes);
 
     fclose(output);
-
-    printf("Assembled program in %fs.\n", timer_elapsed());
 
     free_map(symt);
 }

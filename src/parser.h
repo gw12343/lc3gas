@@ -50,4 +50,4 @@ typedef struct asm_line {
 
 void print_asm(asm_line_t* line);
 
-void parse(translation_unit_t* tu, token_list_t* tokens);
+void parse(translation_unit_t* tu, token_list_t* tokens, const char* output_file);

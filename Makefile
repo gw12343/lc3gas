@@ -1,11 +1,11 @@
 CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -g
+CFLAGS  := -std=c11 -Wall -Wextra -g -lm
 SRC     := $(wildcard src/*.c)
 OBJ     := $(SRC:src/%.c=build/%.o)
-TARGET  := build/main
+TARGET  := build/lc3gas
 
 $(TARGET): $(OBJ)
-	$(CC) $(OBJ) -o $@ $(LDFLAGS)
+	$(CC) $(OBJ) -lm -o $@ $(LDFLAGS)
 
 build/%.o: src/%.c | build
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@

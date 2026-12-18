@@ -2,7 +2,7 @@
 #include "util.h"
 #include <stdarg.h>
 #include <stdio.h>
-
+#include "lexer.h"
 
 void print_asm(asm_line_t* line) {
     const char* label_str = line->label == NULL ? "" :line->label->literal.string_value;
@@ -13,7 +13,7 @@ void print_asm(asm_line_t* line) {
                                                                     token_names[line->body.op.opcode->type];
 
     
-    printf("|%*s  :  %s%s", 20, label_str, prefix,dirname_or_opcode);
+    printf("|%*s  :  %s%s", MAX_LABEL_LEN, label_str, prefix,dirname_or_opcode);
 
     if(line->type == TYPE_DIRECTIVE) {
         if(line->body.dir.literal->type == T_STRING_LITERAL) {

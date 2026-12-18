@@ -28,7 +28,27 @@
     {
         "label": "run",
         "type": "shell",
-        "command": "${workspaceFolder}/build/main test.asm",
+        "command": "${workspaceFolder}/build/lc3gas test.asm",
+        "dependsOn": "build",
+        "dependsOrder": "sequence",
+        "options": {
+            "cwd": "${workspaceFolder}"
+        },
+        "problemMatcher": [],
+        "presentation": {
+            "reveal": "always",
+            "panel": "shared",
+            "focus": true
+        },
+        "group": {
+            "kind": "build",
+            "isDefault": true
+        }
+    },
+     {
+        "label": "run tests",
+        "type": "shell",
+        "command": "${workspaceFolder}/build/lc3gas -tests",
         "dependsOn": "build",
         "dependsOrder": "sequence",
         "options": {
@@ -48,7 +68,7 @@
     {
         "label": "debug",
         "type": "shell",
-        "command": "gdb --args ${workspaceFolder}/build/main test.asm",
+        "command": "gdb --args ${workspaceFolder}/build/lc3gas test.asm",
         "dependsOn": "build-debug",
         "dependsOrder": "sequence",
         "options": {
